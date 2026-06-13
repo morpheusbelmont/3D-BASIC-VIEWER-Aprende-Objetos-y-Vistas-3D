@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<title>3D BASIC VIEWER V3</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+background:#111827;
+font-family:Arial, Helvetica, sans-serif;
+color:white;
+}
+
+
+/* MENÚ HUD COMPACTO */
+
+#menu{
+
+position:absolute;
+
+right:20px;
+bottom:20px;
+
+width:180px;
+
+background:
+rgba(0,0,0,.45);
+
+padding:10px;
+
+border-radius:18px;
+
+border:
+1px solid #00ffff;
+
+backdrop-filter:
+blur(10px);
+
+box-shadow:
+0 0 15px rgba(0,255,255,.4);
+
+}
+
+
+
+#menu h2{
+
+font-size:13px;
+
+text-align:center;
+
+color:#00ffff;
+
+margin:5px 0;
+
+}
+
+
+
+button,select{
+
+width:100%;
+
+margin:3px 0;
+
+padding:5px;
+
+font-size:11px;
+
+border:none;
+
+border-radius:8px;
+
+background:#00ffff;
+
+color:#000;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+
+
+.info{
+
+font-size:10px;
+
+line-height:14px;
+
+margin-top:5px;
+
+}
+
+
+
+/* CRÉDITOS */
+
+#creditos{
+
+position:absolute;
+
+left:15px;
+bottom:15px;
+
+font-size:11px;
+
+color:#dddddd;
+
+background:
+rgba(0,0,0,.35);
+
+padding:8px;
+
+border-radius:10px;
+
+}
+
+
+
+</style>
+
+</head>
+
+
+
+<body>
+
+
+
+<!-- MENÚ -->
+
+
+<div id="menu">
+
+<h2>3D BASIC VIEWER</h2>
+
+
+<select id="figura">
+
+<option value="cubo">
+Cubo
+</option>
+
+<option value="esfera">
+Esfera
+</option>
+
+<option value="piramide">
+Pirámide
+</option>
+
+<option value="prisma">
+Prisma Triangular
+</option>
+
+</select>
+
+
+<button onclick="vista(0,0,7,false)">
+Frontal
+</button>
+
+
+<button onclick="vista(-7,0,0,false)">
+Izquierda
+</button>
+
+
+<button onclick="vista(7,0,0,false)">
+Derecha
+</button>
+
+
+<button onclick="vista(0,7,0,false)">
+Superior
+</button>
+
+
+<button onclick="vista(0,-7,0,false)">
+Inferior
+</button>
+
+
+<button onclick="vista(5,4,6,true)">
+Perspectiva
+</button>
+
+
+
+<div 
+id="datos"
+class="info">
+</div>
+
+
+</div>
+
+
+
+
+
+<!-- CRÉDITOS -->
+
+
+<div id="creditos">
+
+Desarrollado por:<br>
+
+<b>
+Lic. Carlos Eduardo Sepúlveda Toro
+</b>
+
+<br>
+
+Licenciado en Comunicación e Informática Educativa
+
+<br>
+
+Diseñador Gráfico y Desarrollador Multimedia
+
+</div>
+
+
+
+
+
+
+<script src=
+"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+</script>
+
+
+<script src=
+"https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js">
+</script>
+
+
+
+
+
+<script>
+
+
+// ESCENA
+
+
+let escena =
+new THREE.Scene();
+
+
+escena.background =
+new THREE.Color(0x111827);
+
+
+
+
+// CÁMARA
+
+
+let camara =
+new THREE.PerspectiveCamera(
+
+60,
+
+innerWidth / innerHeight,
+
+0.1,
+
+1000
+
+);
+
+
+camara.position.set(
+5,4,6
+);
+
+
+
+
+// RENDER
+
+
+let renderer =
+new THREE.WebGLRenderer({
+
+antialias:true
+
+});
+
+
+renderer.setSize(
+innerWidth,
+innerHeight
+);
+
+
+document.body.appendChild(
+renderer.domElement
+);
+
+
+
+
+
+// CONTROLES MOUSE
+
+
+let controles =
+new THREE.OrbitControls(
+
+camara,
+
+renderer.domElement
+
+);
+
+
+controles.enableDamping=true;
+
+
+
+
+
+// LUCES
+
+
+escena.add(
+
+new THREE.AmbientLight(
+
+0xffffff,
+
+0.8
+
+)
+
+);
+
+
+
+let luz =
+new THREE.PointLight(
+
+0xffffff,
+
+1
+
+);
+
+
+
+luz.position.set(
+5,8,5
+);
+
+
+escena.add(luz);
+
+
+
+
+
+
+// GRID TIPO BLENDER
+
+
+let grid =
+new THREE.GridHelper(
+
+10,
+
+10,
+
+0x00ffff,
+
+0x333333
+
+);
+
+
+escena.add(grid);
+
+
+
+
+
+
+// EJES XYZ
+
+
+let ejes =
+new THREE.AxesHelper(4);
+
+
+escena.add(ejes);
+
+
+
+
+
+// LETRAS XYZ
+
+
+function letra(txt,x,y,z){
+
+
+let canvas =
+document.createElement("canvas");
+
+
+canvas.width=128;
+canvas.height=64;
+
+
+let ctx =
+canvas.getContext("2d");
+
+
+ctx.fillStyle="cyan";
+
+ctx.font="50px Arial";
+
+
+ctx.fillText(
+txt,
+30,
+50
+);
+
+
+
+let textura =
+new THREE.CanvasTexture(canvas);
+
+
+
+let sprite =
+new THREE.Sprite(
+
+new THREE.SpriteMaterial({
+
+map:textura
+
+})
+
+);
+
+
+
+sprite.position.set(
+x,y,z
+);
+
+
+
+sprite.scale.set(
+.7,.4,.4
+);
+
+
+escena.add(sprite);
+
+
+}
+
+
+
+
+letra("X",4.5,0,0);
+
+letra("Y",0,4.5,0);
+
+letra("Z",0,0,4.5);
+
+
+
+
+
+
+
+let objeto;
+
+let rotar=true;
+
+
+
+
+
+// CREAR FIGURAS
+
+
+function crear(tipo){
+
+
+
+if(objeto)
+
+escena.remove(objeto);
+
+
+
+let geo;
+
+
+
+
+if(tipo=="cubo"){
+
+
+geo =
+new THREE.BoxGeometry(
+
+2,2,2
+
+);
+
+
+
+datos.innerHTML=
+
+`
+<b>CUBO</b><br>
+Caras:6<br>
+Vértices:8<br>
+Aristas:12
+`;
+
+}
+
+
+
+
+if(tipo=="esfera"){
+
+
+geo =
+new THREE.SphereGeometry(
+
+1.2,
+
+32,
+
+32
+
+);
+
+
+
+datos.innerHTML=
+
+`
+<b>ESFERA</b><br>
+Forma circular 3D<br>
+Modelo orgánico
+`;
+
+}
+
+
+
+
+
+
+if(tipo=="piramide"){
+
+
+geo =
+new THREE.ConeGeometry(
+
+1.5,
+
+2,
+
+4
+
+);
+
+
+
+datos.innerHTML=
+
+`
+<b>PIRÁMIDE</b><br>
+Base cuadrada<br>
+Caras triangulares
+`;
+
+}
+
+
+
+
+
+
+
+if(tipo=="prisma"){
+
+
+geo =
+new THREE.CylinderGeometry(
+
+1.4,
+
+1.4,
+
+2,
+
+3
+
+);
+
+
+
+datos.innerHTML=
+
+`
+<b>PRISMA TRIANGULAR</b><br>
+Objeto con volumen<br>
+Profundidad 3D
+`;
+
+}
+
+
+
+
+
+let material =
+
+new THREE.MeshStandardMaterial({
+
+color:0x00ffff,
+
+transparent:true,
+
+opacity:.65
+
+});
+
+
+
+
+objeto =
+new THREE.Mesh(
+
+geo,
+
+material
+
+);
+
+
+
+
+
+// BORDES
+
+
+let bordes =
+
+new THREE.EdgesGeometry(
+
+geo
+
+);
+
+
+
+let lineas =
+
+new THREE.LineSegments(
+
+bordes,
+
+new THREE.LineBasicMaterial({
+
+color:0x000000
+
+})
+
+);
+
+
+
+objeto.add(lineas);
+
+
+
+escena.add(objeto);
+
+
+
+}
+
+
+
+
+crear("cubo");
+
+
+
+
+
+figura.onchange = ()=>{
+
+
+crear(figura.value);
+
+
+};
+
+
+
+
+
+
+
+
+// CAMBIAR VISTAS
+
+
+function vista(x,y,z,movimiento){
+
+
+
+camara.position.set(
+
+x,y,z
+
+);
+
+
+
+camara.lookAt(
+
+0,0,0
+
+);
+
+
+
+rotar=movimiento;
+
+
+
+}
+
+
+
+
+
+
+
+
+// ANIMACIÓN
+
+
+function animar(){
+
+
+requestAnimationFrame(
+
+animar
+
+);
+
+
+
+if(rotar && objeto){
+
+
+objeto.rotation.y +=0.005;
+
+
+}
+
+
+
+
+controles.update();
+
+
+
+renderer.render(
+
+escena,
+
+camara
+
+);
+
+
+
+}
+
+
+
+animar();
+
+
+
+
+
+
+
+// RESPONSIVE
+
+
+window.onresize=()=>{
+
+
+camara.aspect =
+
+innerWidth/innerHeight;
+
+
+
+camara.updateProjectionMatrix();
+
+
+
+renderer.setSize(
+
+innerWidth,
+
+innerHeight
+
+);
+
+
+}
+
+
+
+</script>
+
+
+</body>
+</html>
